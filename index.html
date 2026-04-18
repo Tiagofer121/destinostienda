@@ -1,0 +1,2052 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Destinos Tienda — Rocha, Uruguay</title>
+
+<!-- ============================================================
+  FUENTES — Puedes cambiarlas en Google Fonts si quieres otro estilo
+  Playfair Display = títulos elegantes
+  Lato = texto del cuerpo limpio
+============================================================ -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   VARIABLES GLOBALES — Cambia los colores aquí para toda la tienda
+   --color-arena     = el arena/crema, color principal del fondo
+   --color-terracota = el terracota, color de botones y acentos
+   --color-verde     = verde salvia para detalles secundarios
+   --color-oscuro    = texto oscuro principal
+   --color-medio     = texto secundario grisáceo
+============================================================ */
+:root {
+  --color-arena:     #F5EFE0;
+  --color-arena2:    #EDE3CC;
+  --color-terracota: #B5563A;
+  --color-terracota-dark: #8E3E27;
+  --color-verde:     #6B7F5E;
+  --color-dorado:    #C8A96A;
+  --color-oscuro:    #2C2418;
+  --color-medio:     #7A6E5C;
+  --color-claro:     #FAF7F0;
+
+  --radio-card:   12px;
+  --radio-btn:    6px;
+  --sombra-suave: 0 2px 20px rgba(44,36,24,0.10);
+  --sombra-modal: 0 8px 60px rgba(44,36,24,0.25);
+  --transicion:   0.3s ease;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Lato', sans-serif;
+  background-color: var(--color-arena);
+  color: var(--color-oscuro);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ============================================================
+   TIPOGRAFÍA GENERAL
+============================================================ */
+h1, h2, h3, h4 {
+  font-family: 'Playfair Display', serif;
+  line-height: 1.25;
+}
+
+/* ============================================================
+   HEADER / NAVBAR
+   — Logo: cambia el texto "Destinos" en el HTML si quieres
+   — El número de WhatsApp se define en JS (busca WHATSAPP_NUMERO)
+============================================================ */
+header {
+  background: var(--color-oscuro);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  border-bottom: 2px solid var(--color-dorado);
+}
+
+nav {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 68px;
+}
+
+.logo {
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  text-decoration: none;
+}
+.logo-principal {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.6rem;
+  color: var(--color-arena);
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+.logo-sub {
+  font-size: 0.65rem;
+  color: var(--color-dorado);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  list-style: none;
+}
+.nav-links a {
+  color: var(--color-arena);
+  text-decoration: none;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.8;
+  transition: opacity var(--transicion), color var(--transicion);
+}
+.nav-links a:hover { opacity: 1; color: var(--color-dorado); }
+
+/* Botón carrito en nav */
+.btn-carrito-nav {
+  background: var(--color-terracota);
+  color: #fff;
+  border: none;
+  border-radius: var(--radio-btn);
+  padding: 0.5rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  font-family: 'Lato', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transition: background var(--transicion), transform var(--transicion);
+  position: relative;
+}
+.btn-carrito-nav:hover { background: var(--color-terracota-dark); transform: translateY(-1px); }
+
+.badge-carrito {
+  background: var(--color-dorado);
+  color: var(--color-oscuro);
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  top: -8px;
+  right: -8px;
+}
+
+/* Hamburger menú mobile */
+.menu-toggle {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  padding: 4px;
+  background: none;
+  border: none;
+}
+.menu-toggle span {
+  display: block;
+  width: 24px;
+  height: 2px;
+  background: var(--color-arena);
+  transition: var(--transicion);
+}
+
+/* ============================================================
+   PÁGINAS — Solo una visible a la vez (tienda / carrito)
+   Controlado por JS con showPage()
+============================================================ */
+.pagina { display: none; }
+.pagina.activa { display: block; }
+
+/* ============================================================
+   HERO BANNER
+   — Fondo: si quieres una imagen real, en JS busca HERO_BG_URL
+   — Texto principal y subtítulo: busca class "hero-titulo"
+============================================================ */
+.hero {
+  background:
+    linear-gradient(160deg, rgba(44,36,24,0.82) 0%, rgba(44,36,24,0.45) 100%),
+    url('https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=1400&q=80') center/cover no-repeat;
+  min-height: 520px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 4rem 1.5rem;
+  position: relative;
+  overflow: hidden;
+}
+/* Textura de grano sutil */
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+.hero-content { position: relative; z-index: 1; max-width: 680px; }
+
+.hero-badge {
+  display: inline-block;
+  background: var(--color-dorado);
+  color: var(--color-oscuro);
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-weight: 700;
+  padding: 0.35rem 1rem;
+  border-radius: 999px;
+  margin-bottom: 1.25rem;
+}
+
+.hero-titulo {
+  font-size: clamp(2.4rem, 6vw, 4rem);
+  color: var(--color-claro);
+  margin-bottom: 1rem;
+  font-style: italic;
+}
+.hero-titulo span { color: var(--color-dorado); font-style: normal; }
+
+.hero-subtitulo {
+  color: rgba(245,239,224,0.85);
+  font-size: 1.05rem;
+  font-weight: 300;
+  line-height: 1.7;
+  margin-bottom: 2rem;
+  letter-spacing: 0.02em;
+}
+
+.hero-btn {
+  display: inline-block;
+  background: var(--color-terracota);
+  color: #fff;
+  padding: 0.85rem 2.2rem;
+  border-radius: var(--radio-btn);
+  text-decoration: none;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  transition: background var(--transicion), transform var(--transicion);
+  cursor: pointer;
+  border: none;
+  font-family: 'Lato', sans-serif;
+}
+.hero-btn:hover { background: var(--color-terracota-dark); transform: translateY(-2px); }
+
+/* ============================================================
+   SECCIÓN CARACTERÍSTICAS
+============================================================ */
+.caracteristicas {
+  background: var(--color-oscuro);
+  padding: 1.5rem 1.5rem;
+}
+.caracteristicas-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: center;
+  gap: 3rem;
+  flex-wrap: wrap;
+}
+.caract-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--color-arena);
+}
+.caract-item .icono { font-size: 1.2rem; color: var(--color-dorado); }
+.caract-item span { font-size: 0.82rem; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.85; }
+
+/* ============================================================
+   FILTROS DE CATEGORÍA
+   — Puedes agregar más categorías en el array CATEGORIAS en JS
+============================================================ */
+.filtros-seccion {
+  max-width: 1200px;
+  margin: 3rem auto 0;
+  padding: 0 1.5rem;
+}
+.filtros-titulo {
+  font-size: 1.8rem;
+  color: var(--color-oscuro);
+  margin-bottom: 1.5rem;
+  position: relative;
+  padding-bottom: 0.75rem;
+}
+.filtros-titulo::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 60px;
+  height: 3px;
+  background: var(--color-terracota);
+  border-radius: 999px;
+}
+
+.filtros-lista {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 2.5rem;
+}
+
+.filtro-btn {
+  padding: 0.5rem 1.25rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--color-arena2);
+  background: transparent;
+  color: var(--color-medio);
+  cursor: pointer;
+  font-family: 'Lato', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: all var(--transicion);
+}
+.filtro-btn:hover, .filtro-btn.activo {
+  background: var(--color-terracota);
+  border-color: var(--color-terracota);
+  color: #fff;
+}
+
+/* ============================================================
+   GRID DE PRODUCTOS
+============================================================ */
+.productos-grid {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1.5rem 4rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 1.75rem;
+}
+
+/* Tarjeta de producto */
+.producto-card {
+  background: var(--color-claro);
+  border-radius: var(--radio-card);
+  overflow: hidden;
+  box-shadow: var(--sombra-suave);
+  transition: transform var(--transicion), box-shadow var(--transicion);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--color-arena2);
+}
+.producto-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 35px rgba(44,36,24,0.15);
+}
+
+.producto-img-wrap {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4/3;
+  background: var(--color-arena2);
+}
+.producto-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+.producto-card:hover .producto-img-wrap img { transform: scale(1.06); }
+
+.badge-categoria {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: var(--color-oscuro);
+  color: var(--color-dorado);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+}
+
+.producto-info {
+  padding: 1.1rem 1.25rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.producto-nombre {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.05rem;
+  color: var(--color-oscuro);
+  margin-bottom: 0.3rem;
+  line-height: 1.3;
+}
+.producto-desc-corta {
+  font-size: 0.83rem;
+  color: var(--color-medio);
+  line-height: 1.5;
+  margin-bottom: auto;
+  padding-bottom: 0.75rem;
+}
+.producto-precio {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-terracota);
+  margin-bottom: 0.9rem;
+}
+
+.producto-acciones {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.btn-ver {
+  flex: 1;
+  padding: 0.55rem 0;
+  border-radius: var(--radio-btn);
+  border: 1.5px solid var(--color-terracota);
+  background: transparent;
+  color: var(--color-terracota);
+  font-family: 'Lato', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all var(--transicion);
+}
+.btn-ver:hover { background: var(--color-terracota); color: #fff; }
+
+.btn-add-carrito {
+  flex: 1.2;
+  padding: 0.55rem 0;
+  border-radius: var(--radio-btn);
+  border: none;
+  background: var(--color-terracota);
+  color: #fff;
+  font-family: 'Lato', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background var(--transicion), transform var(--transicion);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+.btn-add-carrito:hover { background: var(--color-terracota-dark); transform: translateY(-1px); }
+
+/* ============================================================
+   SECCIÓN NOSOTROS + MAPA
+   — Dirección real: busca "DIRECCION_MAPA" en JS para cambiarla
+   — Horarios: busca la clase "horario-item" más abajo en HTML
+============================================================ */
+.seccion-info {
+  background: var(--color-oscuro);
+  padding: 5rem 1.5rem;
+  color: var(--color-arena);
+}
+.info-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  align-items: start;
+}
+.info-titulo {
+  font-size: 2rem;
+  color: var(--color-claro);
+  margin-bottom: 1rem;
+}
+.info-titulo span { color: var(--color-dorado); font-style: italic; }
+.info-parrafo {
+  font-size: 0.95rem;
+  line-height: 1.8;
+  color: rgba(245,239,224,0.8);
+  margin-bottom: 1.75rem;
+}
+.info-datos {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+.dato-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+}
+.dato-icono {
+  color: var(--color-dorado);
+  font-size: 1rem;
+  margin-top: 1px;
+  flex-shrink: 0;
+}
+.dato-texto { color: rgba(245,239,224,0.85); line-height: 1.5; }
+.dato-label { font-weight: 700; color: var(--color-arena); display: block; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; }
+
+/* Contenedor Google Maps */
+.mapa-wrapper {
+  border-radius: var(--radio-card);
+  overflow: hidden;
+  border: 2px solid rgba(200,169,106,0.25);
+  background: var(--color-arena2);
+}
+.mapa-wrapper iframe {
+  width: 100%;
+  height: 380px;
+  border: none;
+  display: block;
+}
+
+/* ============================================================
+   SECCIÓN CONTACTO / DUDAS POR CORREO
+   — EMAIL real: busca EMAIL_TIENDA en JS
+============================================================ */
+.seccion-contacto {
+  background: var(--color-arena);
+  padding: 4rem 1.5rem;
+  text-align: center;
+}
+.contacto-inner { max-width: 600px; margin: 0 auto; }
+.contacto-titulo {
+  font-size: 2rem;
+  margin-bottom: 0.75rem;
+  color: var(--color-oscuro);
+}
+.contacto-titulo span { color: var(--color-terracota); font-style: italic; }
+.contacto-bajada {
+  font-size: 0.95rem;
+  color: var(--color-medio);
+  line-height: 1.7;
+  margin-bottom: 2rem;
+}
+
+.form-dudas {
+  background: var(--color-claro);
+  border-radius: var(--radio-card);
+  padding: 2rem;
+  box-shadow: var(--sombra-suave);
+  border: 1px solid var(--color-arena2);
+  text-align: left;
+}
+.form-grupo {
+  margin-bottom: 1.1rem;
+}
+.form-grupo label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-medio);
+  margin-bottom: 0.4rem;
+}
+.form-grupo input,
+.form-grupo textarea {
+  width: 100%;
+  padding: 0.7rem 1rem;
+  border-radius: var(--radio-btn);
+  border: 1.5px solid var(--color-arena2);
+  background: var(--color-arena);
+  color: var(--color-oscuro);
+  font-family: 'Lato', sans-serif;
+  font-size: 0.9rem;
+  transition: border-color var(--transicion);
+  outline: none;
+  resize: vertical;
+}
+.form-grupo input:focus,
+.form-grupo textarea:focus { border-color: var(--color-terracota); }
+
+.btn-enviar-mail {
+  width: 100%;
+  padding: 0.85rem;
+  background: var(--color-verde);
+  color: #fff;
+  border: none;
+  border-radius: var(--radio-btn);
+  font-family: 'Lato', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background var(--transicion);
+}
+.btn-enviar-mail:hover { background: #566649; }
+
+/* ============================================================
+   FOOTER
+============================================================ */
+footer {
+  background: #1a140e;
+  color: rgba(245,239,224,0.6);
+  text-align: center;
+  padding: 2rem 1.5rem;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+}
+footer strong { color: var(--color-dorado); }
+
+/* ============================================================
+   PÁGINA CARRITO
+============================================================ */
+.pagina-carrito {
+  min-height: 80vh;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 3rem 1.5rem 5rem;
+}
+.carrito-titulo-seccion {
+  font-size: 2.2rem;
+  margin-bottom: 0.4rem;
+  color: var(--color-oscuro);
+}
+.carrito-titulo-seccion span { color: var(--color-terracota); font-style: italic; }
+.carrito-bajada {
+  color: var(--color-medio);
+  font-size: 0.9rem;
+  margin-bottom: 2.5rem;
+}
+
+.carrito-vacio {
+  text-align: center;
+  padding: 5rem 1rem;
+}
+.carrito-vacio-icono { font-size: 4rem; margin-bottom: 1rem; }
+.carrito-vacio h3 {
+  font-size: 1.4rem;
+  margin-bottom: 0.5rem;
+  color: var(--color-oscuro);
+}
+.carrito-vacio p { color: var(--color-medio); margin-bottom: 1.5rem; }
+
+.carrito-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.carrito-item {
+  background: var(--color-claro);
+  border-radius: var(--radio-card);
+  border: 1px solid var(--color-arena2);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  box-shadow: 0 1px 8px rgba(44,36,24,0.07);
+}
+.carrito-item-img {
+  width: 80px;
+  height: 80px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--color-arena2);
+}
+.carrito-item-info { flex: 1; min-width: 0; }
+.carrito-item-nombre {
+  font-family: 'Playfair Display', serif;
+  font-size: 1rem;
+  margin-bottom: 0.2rem;
+}
+.carrito-item-detalles {
+  font-size: 0.8rem;
+  color: var(--color-medio);
+  margin-bottom: 0.3rem;
+}
+.carrito-item-precio {
+  font-weight: 700;
+  color: var(--color-terracota);
+  font-size: 1rem;
+}
+
+.carrito-item-qty {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.qty-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-arena2);
+  background: transparent;
+  cursor: pointer;
+  font-size: 1.1rem;
+  color: var(--color-oscuro);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transicion);
+  font-family: monospace;
+}
+.qty-btn:hover { background: var(--color-terracota); border-color: var(--color-terracota); color: #fff; }
+
+.qty-num {
+  font-weight: 700;
+  min-width: 24px;
+  text-align: center;
+}
+
+.btn-eliminar-item {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-medio);
+  font-size: 1.1rem;
+  padding: 0.3rem;
+  transition: color var(--transicion);
+  flex-shrink: 0;
+}
+.btn-eliminar-item:hover { color: #c0392b; }
+
+/* Resumen carrito */
+.carrito-resumen {
+  background: var(--color-claro);
+  border-radius: var(--radio-card);
+  border: 1px solid var(--color-arena2);
+  padding: 1.5rem;
+  box-shadow: var(--sombra-suave);
+}
+.resumen-fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.6rem 0;
+  font-size: 0.9rem;
+  color: var(--color-medio);
+  border-bottom: 1px dashed var(--color-arena2);
+}
+.resumen-fila:last-of-type { border-bottom: none; }
+.resumen-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 0 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--color-oscuro);
+  margin-top: 0.5rem;
+  border-top: 2px solid var(--color-arena2);
+}
+
+.btn-whatsapp {
+  margin-top: 1.25rem;
+  width: 100%;
+  padding: 1rem;
+  background: #25D366;
+  color: #fff;
+  border: none;
+  border-radius: var(--radio-btn);
+  font-family: 'Lato', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  transition: background var(--transicion);
+}
+.btn-whatsapp:hover { background: #1ebe5c; }
+
+.btn-seguir-comprando {
+  display: block;
+  text-align: center;
+  margin-top: 0.75rem;
+  color: var(--color-terracota);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  background: none;
+  border: none;
+  font-family: 'Lato', sans-serif;
+  width: 100%;
+  padding: 0.5rem;
+  transition: opacity var(--transicion);
+}
+.btn-seguir-comprando:hover { opacity: 0.7; }
+
+/* ============================================================
+   MODAL DE PRODUCTO
+   Aparece al hacer clic en "Ver" en la tarjeta
+============================================================ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(44,36,24,0.65);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transicion);
+}
+.modal-overlay.visible {
+  opacity: 1;
+  pointer-events: all;
+}
+.modal {
+  background: var(--color-claro);
+  border-radius: var(--radio-card);
+  max-width: 800px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--sombra-modal);
+  transform: translateY(20px);
+  transition: transform var(--transicion);
+  position: relative;
+}
+.modal-overlay.visible .modal { transform: translateY(0); }
+
+.modal-close {
+  position: sticky;
+  top: 1rem;
+  float: right;
+  margin: 1rem 1rem 0 0;
+  background: var(--color-oscuro);
+  color: var(--color-arena);
+  border: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  transition: background var(--transicion);
+}
+.modal-close:hover { background: var(--color-terracota); }
+
+.modal-cuerpo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+}
+
+/* Galería de imágenes con zoom */
+.modal-galeria {
+  position: relative;
+  background: var(--color-arena2);
+  border-radius: var(--radio-card) 0 0 var(--radio-card);
+  overflow: hidden;
+}
+.modal-img-principal {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  cursor: zoom-in;
+  transition: transform 0.4s ease;
+  display: block;
+}
+.modal-img-principal.zoomed {
+  transform: scale(1.9);
+  cursor: zoom-out;
+}
+
+.modal-thumbs {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.6rem;
+  background: rgba(44,36,24,0.07);
+  overflow-x: auto;
+}
+.modal-thumb {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 6px;
+  cursor: pointer;
+  flex-shrink: 0;
+  border: 2px solid transparent;
+  transition: border-color var(--transicion);
+}
+.modal-thumb.activo { border-color: var(--color-terracota); }
+
+/* Información dentro del modal */
+.modal-detalle {
+  padding: 2rem 1.75rem;
+  display: flex;
+  flex-direction: column;
+}
+.modal-categoria {
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--color-dorado);
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+.modal-nombre {
+  font-size: 1.6rem;
+  color: var(--color-oscuro);
+  margin-bottom: 0.75rem;
+  line-height: 1.2;
+}
+.modal-precio {
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: var(--color-terracota);
+  margin-bottom: 1rem;
+}
+.modal-descripcion {
+  font-size: 0.9rem;
+  color: var(--color-medio);
+  line-height: 1.75;
+  margin-bottom: 1.25rem;
+}
+.modal-atributos {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+.attr-fila {
+  display: flex;
+  gap: 0.5rem;
+  font-size: 0.83rem;
+  align-items: center;
+}
+.attr-label {
+  font-weight: 700;
+  color: var(--color-oscuro);
+  min-width: 90px;
+  letter-spacing: 0.04em;
+}
+.attr-valor { color: var(--color-medio); }
+
+/* Selector de talle en modal */
+.talle-opciones {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+.talle-btn {
+  padding: 0.35rem 0.9rem;
+  border-radius: 4px;
+  border: 1.5px solid var(--color-arena2);
+  background: transparent;
+  font-family: 'Lato', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transicion);
+  color: var(--color-oscuro);
+}
+.talle-btn:hover, .talle-btn.activo {
+  background: var(--color-oscuro);
+  border-color: var(--color-oscuro);
+  color: var(--color-arena);
+}
+
+.modal-acciones {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin-top: auto;
+}
+.modal-btn-carrito {
+  padding: 0.9rem;
+  background: var(--color-terracota);
+  color: #fff;
+  border: none;
+  border-radius: var(--radio-btn);
+  font-family: 'Lato', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background var(--transicion);
+}
+.modal-btn-carrito:hover { background: var(--color-terracota-dark); }
+
+.modal-btn-wa {
+  padding: 0.85rem;
+  background: #25D366;
+  color: #fff;
+  border: none;
+  border-radius: var(--radio-btn);
+  font-family: 'Lato', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: background var(--transicion);
+}
+.modal-btn-wa:hover { background: #1ebe5c; }
+
+/* ============================================================
+   ZOOM OVERLAY (cuando el usuario hace zoom en la imagen del modal)
+============================================================ */
+.zoom-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  background: rgba(10,8,5,0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: zoom-out;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+.zoom-overlay.visible { opacity: 1; pointer-events: all; }
+.zoom-img-grande {
+  max-width: 90vw;
+  max-height: 90vh;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+/* ============================================================
+   TOAST NOTIFICACIÓN (cuando se agrega al carrito)
+============================================================ */
+.toast {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  background: var(--color-oscuro);
+  color: var(--color-arena);
+  padding: 0.85rem 1.5rem;
+  border-radius: var(--radio-btn);
+  font-size: 0.88rem;
+  font-weight: 700;
+  z-index: 5000;
+  border-left: 4px solid var(--color-terracota);
+  transform: translateX(110%);
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  max-width: 300px;
+}
+.toast.mostrar { transform: translateX(0); }
+
+/* ============================================================
+   RESPONSIVE MOBILE — 768px y 480px
+============================================================ */
+@media (max-width: 900px) {
+  .info-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+  .modal-cuerpo { grid-template-columns: 1fr; }
+  .modal-galeria { border-radius: var(--radio-card) var(--radio-card) 0 0; }
+  .modal-img-principal { aspect-ratio: 16/9; }
+}
+
+@media (max-width: 768px) {
+  .nav-links { display: none; flex-direction: column; position: absolute; top: 68px; left: 0; right: 0; background: var(--color-oscuro); padding: 1rem 1.5rem 1.5rem; gap: 1rem; border-top: 1px solid rgba(200,169,106,0.2); }
+  .nav-links.abierto { display: flex; }
+  .menu-toggle { display: flex; }
+  .btn-carrito-nav { padding: 0.45rem 0.7rem; font-size: 0.8rem; }
+
+  .hero { min-height: 380px; }
+  .hero-titulo { font-size: 2.2rem; }
+
+  .caracteristicas-inner { gap: 1.5rem; }
+
+  .productos-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
+
+  .carrito-item { flex-wrap: wrap; }
+  .carrito-item-img { width: 64px; height: 64px; }
+}
+
+@media (max-width: 480px) {
+  .hero-titulo { font-size: 1.8rem; }
+  .productos-grid { grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .producto-info { padding: 0.8rem; }
+  .producto-nombre { font-size: 0.92rem; }
+  .producto-precio { font-size: 1.05rem; }
+  .producto-acciones { flex-direction: column; gap: 0.4rem; }
+  .btn-ver, .btn-add-carrito { width: 100%; }
+  .modal-detalle { padding: 1.25rem; }
+  .modal-nombre { font-size: 1.3rem; }
+  .pagina-carrito { padding: 2rem 1rem 4rem; }
+  .carrito-item { padding: 0.75rem; }
+  .toast { right: 1rem; left: 1rem; max-width: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+  HEADER con navegación
+  ⚙️ CAMBIAR: el texto "Destinos" en .logo-principal
+  ⚙️ CAMBIAR: el subtítulo "Paseo del Rivero · Rocha, UY" en .logo-sub
+============================================================ -->
+<header>
+  <nav>
+    <a class="logo" onclick="showPage('tienda')" style="text-decoration:none">
+      <span class="logo-principal">Destinos</span>
+      <span class="logo-sub">Paseo del Rivero · Rocha, UY</span>
+    </a>
+
+    <button class="menu-toggle" onclick="toggleMenu()" aria-label="Menú">
+      <span></span><span></span><span></span>
+    </button>
+
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#" onclick="showPage('tienda');scrollToSection('productos');return false">Tienda</a></li>
+      <li><a href="#" onclick="showPage('tienda');scrollToSection('nosotros');return false">Nosotros</a></li>
+      <li><a href="#" onclick="showPage('tienda');scrollToSection('contacto');return false">Contacto</a></li>
+    </ul>
+
+    <button class="btn-carrito-nav" onclick="showPage('carrito')">
+      🛒 Mi carrito
+      <span class="badge-carrito" id="badgeCarrito">0</span>
+    </button>
+  </nav>
+</header>
+
+<!-- ============================================================
+  PÁGINA PRINCIPAL — TIENDA
+============================================================ -->
+<div id="pagTienda" class="pagina activa">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-content">
+      <span class="hero-badge">✦ Nueva colección 2025</span>
+      <!--
+        ⚙️ CAMBIAR: el título principal de la tienda
+        ⚙️ CAMBIAR: el subtítulo descriptivo
+      -->
+      <h1 class="hero-titulo">Ropa & decoración con <span>alma rochera</span></h1>
+      <p class="hero-subtitulo">Piezas seleccionadas con amor en el Paseo del Rivero.<br>Estilo bohemio, artesanal y único para tu vida cotidiana.</p>
+      <button class="hero-btn" onclick="scrollToSection('productos')">Ver colección</button>
+    </div>
+  </section>
+
+  <!-- CARACTERÍSTICAS RÁPIDAS -->
+  <div class="caracteristicas">
+    <div class="caracteristicas-inner">
+      <!--
+        ⚙️ CAMBIAR: los íconos y textos de las características
+        Puedes agregar o eliminar .caract-item según necesites
+      -->
+      <div class="caract-item">
+        <span class="icono">✦</span>
+        <span>Productos artesanales</span>
+      </div>
+      <div class="caract-item">
+        <span class="icono">📦</span>
+        <span>Envíos a todo Uruguay</span>
+      </div>
+      <div class="caract-item">
+        <span class="icono">💬</span>
+        <span>Consultas por WhatsApp</span>
+      </div>
+      <div class="caract-item">
+        <span class="icono">🌿</span>
+        <span>Piezas únicas seleccionadas</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FILTROS Y PRODUCTOS -->
+  <section id="productos" class="filtros-seccion">
+    <h2 class="filtros-titulo">Nuestra colección</h2>
+
+    <div class="filtros-lista" id="filtrosLista">
+      <!-- Generados por JS -->
+    </div>
+  </section>
+
+  <div class="productos-grid" id="productosGrid">
+    <!-- Generado por JS -->
+  </div>
+
+  <!-- NOSOTROS + MAPA -->
+  <section id="nosotros" class="seccion-info">
+    <div class="info-inner">
+      <div>
+        <!--
+          ⚙️ CAMBIAR: el texto de "Sobre Destinos"
+          ⚙️ CAMBIAR: dirección, teléfono, horarios, Instagram
+        -->
+        <h2 class="info-titulo">Sobre <span>Destinos</span></h2>
+        <p class="info-parrafo">
+          Somos una tienda boutique ubicada en el corazón del Paseo del Rivero, en Rocha, Uruguay.
+          Nuestra propuesta reúne ropa bohemia, piezas de decoración artesanal e indumentaria de
+          diseño local, seleccionadas con cuidado para quienes buscan algo diferente.
+        </p>
+        <p class="info-parrafo">
+          Cada prenda y objeto que encontrás en Destinos tiene historia. Trabajamos con artesanos
+          locales y marcas emergentes uruguayas que comparten nuestra visión: vivir con estilo propio.
+        </p>
+
+        <div class="info-datos">
+          <!-- ⚙️ CAMBIAR: dirección real -->
+          <div class="dato-item">
+            <span class="dato-icono">📍</span>
+            <div>
+              <span class="dato-label">Dirección</span>
+              <span class="dato-texto">Paseo del Rivero, Rocha, Uruguay</span>
+            </div>
+          </div>
+          <!-- ⚙️ CAMBIAR: teléfono real -->
+          <div class="dato-item">
+            <span class="dato-icono">📱</span>
+            <div>
+              <span class="dato-label">WhatsApp</span>
+              <span class="dato-texto">+598 9X XXX XXX</span>
+            </div>
+          </div>
+          <!-- ⚙️ CAMBIAR: email real -->
+          <div class="dato-item">
+            <span class="dato-icono">✉️</span>
+            <div>
+              <span class="dato-label">Email</span>
+              <span class="dato-texto">hola@destinostienda.com</span>
+            </div>
+          </div>
+          <!-- ⚙️ CAMBIAR: horarios reales -->
+          <div class="dato-item">
+            <span class="dato-icono">🕐</span>
+            <div>
+              <span class="dato-label">Horarios</span>
+              <span class="dato-texto">Lun–Sáb: 10:00–20:00 · Dom: 11:00–18:00</span>
+            </div>
+          </div>
+          <!-- ⚙️ CAMBIAR: Instagram real -->
+          <div class="dato-item">
+            <span class="dato-icono">📷</span>
+            <div>
+              <span class="dato-label">Instagram</span>
+              <span class="dato-texto">@destinostienda</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAPA GOOGLE MAPS -->
+      <!--
+        ⚙️ CAMBIAR EL MAPA:
+        1. Ir a https://www.google.com/maps
+        2. Buscar tu dirección exacta
+        3. Hacer clic en "Compartir" → "Insertar un mapa"
+        4. Copiar el código iframe y pegarlo aquí, reemplazando el iframe de abajo
+        El src actual muestra el Paseo del Rivero, Rocha como referencia aproximada
+      -->
+      <div class="mapa-wrapper">
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3393.8!2d-54.3333!3d-34.4833!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2sPaseo%20del%20Rivero%2C%20Rocha%2C%20Uruguay!5e0!3m2!1ses!2suy!4v1620000000000"
+          allowfullscreen=""
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          title="Ubicación Destinos Tienda">
+        </iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACTO / DUDAS POR EMAIL -->
+  <section id="contacto" class="seccion-contacto">
+    <div class="contacto-inner">
+      <h2 class="contacto-titulo">¿Tenés <span>dudas?</span></h2>
+      <p class="contacto-bajada">
+        Escribinos cualquier consulta sobre tallas, colores, envíos o productos.
+        Te respondemos a la brevedad, normalmente en menos de 24 horas.
+      </p>
+
+      <div class="form-dudas">
+        <!--
+          ⚙️ EL FORMULARIO abre el cliente de email del usuario
+          con tu dirección. Cambia EMAIL_TIENDA en el JS
+        -->
+        <div class="form-grupo">
+          <label for="contactNombre">Tu nombre</label>
+          <input type="text" id="contactNombre" placeholder="¿Cómo te llamás?">
+        </div>
+        <div class="form-grupo">
+          <label for="contactEmail">Tu email</label>
+          <input type="email" id="contactEmail" placeholder="correo@ejemplo.com">
+        </div>
+        <div class="form-grupo">
+          <label for="contactMensaje">Tu consulta</label>
+          <textarea id="contactMensaje" rows="4" placeholder="Escribí tu pregunta aquí..."></textarea>
+        </div>
+        <button class="btn-enviar-mail" onclick="enviarEmail()">
+          ✉️ &nbsp;Enviar consulta por email
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>© 2025 <strong>Destinos Tienda</strong> · Paseo del Rivero, Rocha, Uruguay · <strong>@destinostienda</strong></p>
+    <p style="margin-top:0.4rem; opacity:0.5">Hecho con ♥ en Uruguay</p>
+  </footer>
+</div><!-- /pagTienda -->
+
+<!-- ============================================================
+  PÁGINA CARRITO
+============================================================ -->
+<div id="pagCarrito" class="pagina">
+  <div class="pagina-carrito">
+    <h1 class="carrito-titulo-seccion">Tu <span>carrito</span></h1>
+    <p class="carrito-bajada">Revisá tus productos antes de consultar por WhatsApp</p>
+
+    <!-- Estado vacío -->
+    <div class="carrito-vacio" id="carritoVacio">
+      <div class="carrito-vacio-icono">🛒</div>
+      <h3>Tu carrito está vacío</h3>
+      <p>Explorá nuestra colección y agregá lo que te guste.</p>
+      <button class="hero-btn" onclick="showPage('tienda')">Ver colección</button>
+    </div>
+
+    <!-- Lista de ítems (oculta si vacío) -->
+    <div id="carritoContenido" style="display:none">
+      <div class="carrito-lista" id="carritoLista">
+        <!-- Generado por JS -->
+      </div>
+
+      <!-- Resumen y acciones -->
+      <div class="carrito-resumen">
+        <div class="resumen-fila">
+          <span>Subtotal (<span id="resumenCantidad">0</span> productos)</span>
+          <span>$<span id="resumenSubtotal">0</span></span>
+        </div>
+        <div class="resumen-fila">
+          <span>Envío</span>
+          <span style="color: var(--color-verde); font-weight:700">Coordinamos por WhatsApp</span>
+        </div>
+        <div class="resumen-total">
+          <span>Total</span>
+          <span style="color:var(--color-terracota)">$<span id="resumenTotal">0</span></span>
+        </div>
+
+        <!--
+          El botón WhatsApp envía el carrito completo al número definido en WHATSAPP_NUMERO
+        -->
+        <button class="btn-whatsapp" onclick="pedirPorWhatsApp()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+          </svg>
+          Consultar pedido por WhatsApp
+        </button>
+
+        <button class="btn-seguir-comprando" onclick="showPage('tienda')">
+          ← Seguir comprando
+        </button>
+      </div>
+    </div>
+  </div>
+</div><!-- /pagCarrito -->
+
+<!-- ============================================================
+  MODAL DE PRODUCTO
+============================================================ -->
+<div class="modal-overlay" id="modalOverlay" onclick="cerrarModal(event)">
+  <div class="modal" id="modalContenido" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="cerrarModalBtn()">✕</button>
+    <div class="modal-cuerpo" id="modalCuerpo">
+      <!-- Generado por JS -->
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+  ZOOM OVERLAY (clic en imagen del modal)
+============================================================ -->
+<div class="zoom-overlay" id="zoomOverlay" onclick="cerrarZoom()">
+  <img class="zoom-img-grande" id="zoomImgGrande" src="" alt="zoom">
+</div>
+
+<!-- TOAST notificación -->
+<div class="toast" id="toast"></div>
+
+<!-- ============================================================
+  JAVASCRIPT — TODA LA LÓGICA DE LA TIENDA
+============================================================ -->
+<script>
+
+/* ============================================================
+   ⚙️ CONFIGURACIÓN — CAMBIA ESTOS VALORES
+============================================================ */
+
+// Tu número de WhatsApp (sin + ni espacios, con código de país)
+// Uruguay = 598, luego el número sin 0
+const WHATSAPP_NUMERO = '59891234567'; // ← CAMBIA ESTO
+
+// Tu email para consultas
+const EMAIL_TIENDA = 'hola@destinostienda.com'; // ← CAMBIA ESTO
+
+/* ============================================================
+   ⚙️ PRODUCTOS
+   Para agregar/editar productos, modifica este array.
+   Cada producto tiene:
+   - id: número único (no cambiar si ya hay pedidos)
+   - nombre: nombre visible
+   - categoria: una de las que definís en CATEGORIAS
+   - precio: número (sin símbolos)
+   - descripcion: texto largo para el modal
+   - atributos: pares clave-valor de detalles extra
+   - talles: array de strings (dejar vacío [] si no aplica)
+   - imagenes: array de URLs de imágenes (al menos 1)
+     Recomendado: usar URLs de tus propias imágenes subidas a
+     Google Drive, Cloudinary, o tu hosting
+============================================================ */
+
+const PRODUCTOS = [
+  {
+    id: 1,
+    nombre: 'Vestido Lino Natural',
+    categoria: 'Ropa',
+    precio: 1850,
+    descripcion: 'Vestido fluido confeccionado en lino 100% natural, perfecto para los días de playa y paseos. Corte holgado y relajado con escote en V y tirantes regulables. Disponible en tono crudo y arena.',
+    atributos: [
+      { label: 'Material', valor: '100% Lino' },
+      { label: 'Color', valor: 'Crudo natural' },
+      { label: 'Largo', valor: 'Midi (rodilla-pantorrilla)' },
+      { label: 'Origen', valor: 'Uruguay' }
+    ],
+    talles: ['XS', 'S', 'M', 'L', 'XL'],
+    imagenes: [
+      'https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?w=600&q=80',
+      'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=600&q=80',
+      'https://images.unsplash.com/photo-1583744946564-b52ac1c389c8?w=600&q=80'
+    ]
+  },
+  {
+    id: 2,
+    nombre: 'Camisa Boho Bordada',
+    categoria: 'Ropa',
+    precio: 1290,
+    descripcion: 'Camisa de algodón liviano con bordados artesanales a mano en los puños y el pecho. Diseño bohemio inspirado en los atardeceres de Rocha. Manga larga con posibilidad de doblar a media manga.',
+    atributos: [
+      { label: 'Material', valor: 'Algodón liviano' },
+      { label: 'Color', valor: 'Blanco con bordados terracota' },
+      { label: 'Estilo', valor: 'Boho / Artesanal' },
+      { label: 'Origen', valor: 'Uruguay' }
+    ],
+    talles: ['S', 'M', 'L', 'XL'],
+    imagenes: [
+      'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600&q=80',
+      'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?w=600&q=80'
+    ]
+  },
+  {
+    id: 3,
+    nombre: 'Short de Lino Crudo',
+    categoria: 'Ropa',
+    precio: 890,
+    descripcion: 'Short relajado en lino crudo con cintura elástica y cordón regulable. Tiro alto y pierna ancha, cómodo para el día a día o la playa. Bolsillos laterales funcionales.',
+    atributos: [
+      { label: 'Material', valor: '100% Lino' },
+      { label: 'Color', valor: 'Crudo / Beige' },
+      { label: 'Tiro', valor: 'Alto' },
+      { label: 'Bolsillos', valor: 'Sí, 2 laterales' }
+    ],
+    talles: ['XS', 'S', 'M', 'L'],
+    imagenes: [
+      'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=600&q=80',
+      'https://images.unsplash.com/photo-1506152983158-b4a74a01c721?w=600&q=80'
+    ]
+  },
+  {
+    id: 4,
+    nombre: 'Jarrón Cerámica Artesanal',
+    categoria: 'Decoración',
+    precio: 1150,
+    descripcion: 'Jarrón de cerámica elaborado a mano por artesanos rochenses. Cada pieza es única, con sutiles variaciones en el esmalte que la hacen irrepetible. Ideal para flores secas o como objeto decorativo.',
+    atributos: [
+      { label: 'Material', valor: 'Cerámica artesanal' },
+      { label: 'Alto', valor: '~22 cm' },
+      { label: 'Técnica', valor: 'Torno manual' },
+      { label: 'Artesano', valor: 'Rocha, Uruguay' }
+    ],
+    talles: [],
+    imagenes: [
+      'https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=600&q=80',
+      'https://images.unsplash.com/photo-1493106641515-6b5631de4bb9?w=600&q=80',
+      'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80'
+    ]
+  },
+  {
+    id: 5,
+    nombre: 'Canasto Tejido Natural',
+    categoria: 'Decoración',
+    precio: 790,
+    descripcion: 'Canasto tejido a mano en fibras naturales. Perfecto como organizador de plantas, revistas o como elemento decorativo en living o dormitorio. Resistente y liviano.',
+    atributos: [
+      { label: 'Material', valor: 'Fibra natural trenzada' },
+      { label: 'Medidas', valor: '30cm diám × 25cm alto' },
+      { label: 'Uso', valor: 'Decorativo / organizador' },
+      { label: 'Origen', valor: 'Artesanía local' }
+    ],
+    talles: [],
+    imagenes: [
+      'https://images.unsplash.com/photo-1582738411706-bfc8e691d1c2?w=600&q=80',
+      'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=600&q=80'
+    ]
+  },
+  {
+    id: 6,
+    nombre: 'Cuadro Abstracto Óleo',
+    categoria: 'Decoración',
+    precio: 3200,
+    descripcion: 'Pintura al óleo sobre tela, técnica mixta con texturas. Obra original de artista local rochense. Colores inspirados en la costa uruguaya: ocres, arena, azul y verde salvia. Sin marco (o con marco de madera rústica opcional).',
+    atributos: [
+      { label: 'Técnica', valor: 'Óleo / mixta sobre tela' },
+      { label: 'Medidas', valor: '50 × 60 cm' },
+      { label: 'Marco', valor: 'Sin marco (consultar)' },
+      { label: 'Artista', valor: 'Obra original local' }
+    ],
+    talles: [],
+    imagenes: [
+      'https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=600&q=80',
+      'https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?w=600&q=80'
+    ]
+  },
+  {
+    id: 7,
+    nombre: 'Bolso de Cuero Natural',
+    categoria: 'Accesorios',
+    precio: 2400,
+    descripcion: 'Bolso de cuero curtido al vegetal, resistente y con pátina natural. Cierre con broche magnético, asa corta y tirante largo extraíble. Espacio interior amplio con bolsillo con cierre.',
+    atributos: [
+      { label: 'Material', valor: 'Cuero vacuno curtido vegetal' },
+      { label: 'Color', valor: 'Cognac natural' },
+      { label: 'Cierre', valor: 'Broche magnético' },
+      { label: 'Origen', valor: 'Artesanía uruguaya' }
+    ],
+    talles: [],
+    imagenes: [
+      'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=600&q=80',
+      'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600&q=80'
+    ]
+  },
+  {
+    id: 8,
+    nombre: 'Collar Conchas y Plata',
+    categoria: 'Accesorios',
+    precio: 650,
+    descripcion: 'Collar artesanal elaborado con conchas naturales recolectadas en playas de Rocha y detalles en plata 925. Cierre de langosta regulable. Pieza única hecha a mano.',
+    atributos: [
+      { label: 'Material', valor: 'Conchas naturales + plata 925' },
+      { label: 'Largo', valor: 'Regulable 40–50 cm' },
+      { label: 'Cierre', valor: 'Langosta plata' },
+      { label: 'Origen', valor: 'Playas de Rocha, Uruguay' }
+    ],
+    talles: [],
+    imagenes: [
+      'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=600&q=80',
+      'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600&q=80'
+    ]
+  },
+  {
+    id: 9,
+    nombre: 'Remera Oversize Teñido',
+    categoria: 'Ropa',
+    precio: 780,
+    descripcion: 'Remera de algodón orgánico teñida con técnica tie-dye en tonos tierra. Corte oversize y relajado, perfecta para combinar con pantalones o faldas largas. Única por su proceso de teñido artesanal.',
+    atributos: [
+      { label: 'Material', valor: 'Algodón orgánico' },
+      { label: 'Técnica', valor: 'Tie-dye artesanal' },
+      { label: 'Corte', valor: 'Oversize' },
+      { label: 'Lavado', valor: 'Frío a mano' }
+    ],
+    talles: ['S/M', 'M/L', 'L/XL'],
+    imagenes: [
+      'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600&q=80',
+      'https://images.unsplash.com/photo-1503341455253-b2e723bb3dbb?w=600&q=80'
+    ]
+  },
+  {
+    id: 10,
+    nombre: 'Set Velas Aromáticas',
+    categoria: 'Decoración',
+    precio: 560,
+    descripcion: 'Set de 3 velas de cera de soja con fragancias naturales: cedro y sándalo, jazmín silvestre, y arena de mar. Elaboradas artesanalmente en Rocha. Presentación en frasco de vidrio reutilizable.',
+    atributos: [
+      { label: 'Material', valor: 'Cera de soja 100% natural' },
+      { label: 'Fragancias', valor: 'Cedro, Jazmín, Arena' },
+      { label: 'Duración', valor: '~30 hs cada una' },
+      { label: 'Envase', valor: 'Vidrio reutilizable' }
+    ],
+    talles: [],
+    imagenes: [
+      'https://images.unsplash.com/photo-1608181831718-c9e5bff9b9ec?w=600&q=80',
+      'https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=600&q=80'
+    ]
+  },
+  {
+    id: 11,
+    nombre: 'Pañuelo de Seda Pintado',
+    categoria: 'Accesorios',
+    precio: 920,
+    descripcion: 'Pañuelo de seda natural pintado a mano con pigmentos fijos. Diseño de flora y fauna costera uruguaya. Versátil: usado como pañuelo, vincha, o adorno de cartera.',
+    atributos: [
+      { label: 'Material', valor: '100% Seda natural' },
+      { label: 'Técnica', valor: 'Pintura a mano con pigmentos' },
+      { label: 'Medidas', valor: '70 × 70 cm' },
+      { label: 'Cuidados', valor: 'Lavar a mano en frío' }
+    ],
+    talles: [],
+    imagenes: [
+      'https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?w=600&q=80',
+      'https://images.unsplash.com/photo-1601924994987-69e26d50dc26?w=600&q=80'
+    ]
+  },
+  {
+    id: 12,
+    nombre: 'Silla Macramé Terraza',
+    categoria: 'Decoración',
+    precio: 4800,
+    descripcion: 'Silla colgante de macramé tejida a mano en cuerda de algodón trenzado. Marco de madera nativa. Perfecta para terraza, jardín o interior. Aguanta hasta 120 kg. Incluye grillete de acero para colgar.',
+    atributos: [
+      { label: 'Material', valor: 'Algodón trenzado + madera' },
+      { label: 'Peso máx', valor: '120 kg' },
+      { label: 'Diám interior', valor: '~80 cm' },
+      { label: 'Incluye', valor: 'Grillete de instalación' }
+    ],
+    talles: [],
+    imagenes: [
+      'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=600&q=80',
+      'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=600&q=80'
+    ]
+  }
+];
+
+/* ============================================================
+   CATEGORÍAS — Agrega o elimina según tus productos
+   'Todos' siempre debe estar primero
+============================================================ */
+const CATEGORIAS = ['Todos', 'Ropa', 'Decoración', 'Accesorios'];
+
+/* ============================================================
+   ESTADO DE LA APP — No editar directamente
+============================================================ */
+let carrito = [];
+let categoriaActiva = 'Todos';
+let productoActualModal = null;
+let talleSeleccionado = '';
+
+/* ============================================================
+   INICIALIZACIÓN
+============================================================ */
+document.addEventListener('DOMContentLoaded', () => {
+  renderFiltros();
+  renderProductos();
+  actualizarBadge();
+});
+
+/* ============================================================
+   NAVEGACIÓN ENTRE PÁGINAS
+============================================================ */
+function showPage(pagina) {
+  document.querySelectorAll('.pagina').forEach(p => p.classList.remove('activa'));
+  if (pagina === 'tienda') {
+    document.getElementById('pagTienda').classList.add('activa');
+  } else if (pagina === 'carrito') {
+    document.getElementById('pagCarrito').classList.add('activa');
+    renderCarrito();
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  // Cerrar menú mobile al navegar
+  document.getElementById('navLinks').classList.remove('abierto');
+}
+
+function scrollToSection(id) {
+  setTimeout(() => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 100);
+}
+
+function toggleMenu() {
+  document.getElementById('navLinks').classList.toggle('abierto');
+}
+
+/* ============================================================
+   FILTROS Y PRODUCTOS
+============================================================ */
+function renderFiltros() {
+  const lista = document.getElementById('filtrosLista');
+  lista.innerHTML = CATEGORIAS.map(cat => `
+    <button
+      class="filtro-btn ${cat === categoriaActiva ? 'activo' : ''}"
+      onclick="filtrar('${cat}')">
+      ${cat}
+    </button>
+  `).join('');
+}
+
+function filtrar(cat) {
+  categoriaActiva = cat;
+  renderFiltros();
+  renderProductos();
+}
+
+function renderProductos() {
+  const grid = document.getElementById('productosGrid');
+  const filtrados = categoriaActiva === 'Todos'
+    ? PRODUCTOS
+    : PRODUCTOS.filter(p => p.categoria === categoriaActiva);
+
+  grid.innerHTML = filtrados.map(p => `
+    <div class="producto-card" onclick="abrirModal(${p.id})">
+      <div class="producto-img-wrap">
+        <img src="${p.imagenes[0]}" alt="${p.nombre}" loading="lazy">
+        <span class="badge-categoria">${p.categoria}</span>
+      </div>
+      <div class="producto-info">
+        <h3 class="producto-nombre">${p.nombre}</h3>
+        <p class="producto-desc-corta">${p.descripcion.substring(0, 85)}…</p>
+        <p class="producto-precio">$${p.precio.toLocaleString('es-UY')}</p>
+        <div class="producto-acciones" onclick="event.stopPropagation()">
+          <button class="btn-ver" onclick="abrirModal(${p.id})">Ver detalle</button>
+          <button class="btn-add-carrito" onclick="agregarAlCarrito(${p.id})">
+            + Carrito
+          </button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ============================================================
+   CARRITO
+============================================================ */
+function agregarAlCarrito(idProducto, talle) {
+  const prod = PRODUCTOS.find(p => p.id === idProducto);
+  if (!prod) return;
+
+  const talleTexto = talle || (prod.talles.length > 0 ? talleSeleccionado || prod.talles[0] : '');
+  const claveItem = `${idProducto}-${talleTexto}`;
+
+  const existente = carrito.find(i => i.clave === claveItem);
+  if (existente) {
+    existente.cantidad++;
+  } else {
+    carrito.push({
+      clave: claveItem,
+      id: idProducto,
+      nombre: prod.nombre,
+      precio: prod.precio,
+      imagen: prod.imagenes[0],
+      talle: talleTexto,
+      cantidad: 1
+    });
+  }
+
+  actualizarBadge();
+  mostrarToast(`✓ ${prod.nombre} agregado al carrito`);
+}
+
+function renderCarrito() {
+  const lista = document.getElementById('carritoLista');
+  const vacio = document.getElementById('carritoVacio');
+  const contenido = document.getElementById('carritoContenido');
+
+  if (carrito.length === 0) {
+    vacio.style.display = 'block';
+    contenido.style.display = 'none';
+    return;
+  }
+
+  vacio.style.display = 'none';
+  contenido.style.display = 'block';
+
+  lista.innerHTML = carrito.map(item => `
+    <div class="carrito-item">
+      <img class="carrito-item-img" src="${item.imagen}" alt="${item.nombre}">
+      <div class="carrito-item-info">
+        <p class="carrito-item-nombre">${item.nombre}</p>
+        <p class="carrito-item-detalles">${item.talle ? 'Talle: ' + item.talle : 'Sin talle especificado'}</p>
+        <p class="carrito-item-precio">$${(item.precio * item.cantidad).toLocaleString('es-UY')}</p>
+      </div>
+      <div class="carrito-item-qty">
+        <button class="qty-btn" onclick="cambiarCantidad('${item.clave}', -1)">−</button>
+        <span class="qty-num">${item.cantidad}</span>
+        <button class="qty-btn" onclick="cambiarCantidad('${item.clave}', 1)">+</button>
+      </div>
+      <button class="btn-eliminar-item" onclick="eliminarItem('${item.clave}')" title="Eliminar">✕</button>
+    </div>
+  `).join('');
+
+  // Resumen
+  const total = carrito.reduce((s, i) => s + i.precio * i.cantidad, 0);
+  const cant = carrito.reduce((s, i) => s + i.cantidad, 0);
+  document.getElementById('resumenCantidad').textContent = cant;
+  document.getElementById('resumenSubtotal').textContent = total.toLocaleString('es-UY');
+  document.getElementById('resumenTotal').textContent = total.toLocaleString('es-UY');
+}
+
+function cambiarCantidad(clave, delta) {
+  const item = carrito.find(i => i.clave === clave);
+  if (!item) return;
+  item.cantidad += delta;
+  if (item.cantidad <= 0) carrito = carrito.filter(i => i.clave !== clave);
+  actualizarBadge();
+  renderCarrito();
+}
+
+function eliminarItem(clave) {
+  carrito = carrito.filter(i => i.clave !== clave);
+  actualizarBadge();
+  renderCarrito();
+}
+
+function actualizarBadge() {
+  const total = carrito.reduce((s, i) => s + i.cantidad, 0);
+  document.getElementById('badgeCarrito').textContent = total;
+}
+
+/* ============================================================
+   ENVIAR PEDIDO POR WHATSAPP
+   Genera un mensaje con todo el carrito
+============================================================ */
+function pedirPorWhatsApp() {
+  if (carrito.length === 0) return;
+
+  const total = carrito.reduce((s, i) => s + i.precio * i.cantidad, 0);
+
+  let mensaje = '🛍️ *Hola! Quiero hacer un pedido en Destinos Tienda:*\n\n';
+
+  carrito.forEach(item => {
+    mensaje += `▸ *${item.nombre}*`;
+    if (item.talle) mensaje += ` — Talle: ${item.talle}`;
+    mensaje += ` — Cant: ${item.cantidad}`;
+    mensaje += ` — $${(item.precio * item.cantidad).toLocaleString('es-UY')}\n`;
+  });
+
+  mensaje += `\n💰 *Total: $${total.toLocaleString('es-UY')}*`;
+  mensaje += '\n\n¿Me podés confirmar disponibilidad y coordinar el envío? ¡Gracias!';
+
+  const url = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(mensaje)}`;
+  window.open(url, '_blank');
+}
+
+/* ============================================================
+   CONSULTAR PRODUCTO INDIVIDUAL POR WHATSAPP
+============================================================ */
+function consultarProductoWA(prod) {
+  const talle = talleSeleccionado || (prod.talles.length > 0 ? prod.talles[0] : '');
+  let mensaje = `¡Hola! Vi en *Destinos Tienda* y me interesa:\n\n`;
+  mensaje += `👗 *${prod.nombre}*\n`;
+  if (talle) mensaje += `   Talle: ${talle}\n`;
+  mensaje += `   Precio: $${prod.precio.toLocaleString('es-UY')}\n`;
+  mensaje += `\n¿Está disponible? ¿Cómo sería el envío? ¡Gracias!`;
+
+  const url = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(mensaje)}`;
+  window.open(url, '_blank');
+}
+
+/* ============================================================
+   MODAL DE PRODUCTO
+============================================================ */
+function abrirModal(idProducto) {
+  const prod = PRODUCTOS.find(p => p.id === idProducto);
+  if (!prod) return;
+  productoActualModal = prod;
+  talleSeleccionado = prod.talles.length > 0 ? prod.talles[0] : '';
+
+  const cuerpo = document.getElementById('modalCuerpo');
+  cuerpo.innerHTML = `
+    <!-- Galería -->
+    <div class="modal-galeria">
+      <img
+        class="modal-img-principal"
+        id="imgPrincipal"
+        src="${prod.imagenes[0]}"
+        alt="${prod.nombre}"
+        onclick="abrirZoom(this.src)">
+      ${prod.imagenes.length > 1 ? `
+        <div class="modal-thumbs">
+          ${prod.imagenes.map((img, i) => `
+            <img
+              class="modal-thumb ${i === 0 ? 'activo' : ''}"
+              src="${img}"
+              alt="${prod.nombre} ${i+1}"
+              onclick="cambiarImgModal('${img}', this)">
+          `).join('')}
+        </div>
+      ` : ''}
+    </div>
+
+    <!-- Detalle -->
+    <div class="modal-detalle">
+      <p class="modal-categoria">${prod.categoria}</p>
+      <h2 class="modal-nombre">${prod.nombre}</h2>
+      <p class="modal-precio">$${prod.precio.toLocaleString('es-UY')}</p>
+      <p class="modal-descripcion">${prod.descripcion}</p>
+
+      ${prod.atributos.length > 0 ? `
+        <div class="modal-atributos">
+          ${prod.atributos.map(a => `
+            <div class="attr-fila">
+              <span class="attr-label">${a.label}:</span>
+              <span class="attr-valor">${a.valor}</span>
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
+
+      ${prod.talles.length > 0 ? `
+        <div style="margin-bottom:1.5rem">
+          <p style="font-size:0.8rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--color-medio); margin-bottom:0.5rem">Talle</p>
+          <div class="talle-opciones">
+            ${prod.talles.map((t, i) => `
+              <button class="talle-btn ${i === 0 ? 'activo' : ''}" onclick="seleccionarTalle('${t}', this)">${t}</button>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      <div class="modal-acciones">
+        <button class="modal-btn-carrito" onclick="agregarAlCarrito(${prod.id}, talleSeleccionado); mostrarToast('✓ Agregado al carrito')">
+          🛒 Agregar al carrito
+        </button>
+        <button class="modal-btn-wa" onclick="consultarProductoWA(productoActualModal)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+          </svg>
+          Consultar este producto
+        </button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('modalOverlay').classList.add('visible');
+  document.body.style.overflow = 'hidden';
+}
+
+function cerrarModal(event) {
+  document.getElementById('modalOverlay').classList.remove('visible');
+  document.body.style.overflow = '';
+  productoActualModal = null;
+}
+
+function cerrarModalBtn() {
+  cerrarModal();
+}
+
+function cambiarImgModal(src, thumb) {
+  document.getElementById('imgPrincipal').src = src;
+  document.querySelectorAll('.modal-thumb').forEach(t => t.classList.remove('activo'));
+  thumb.classList.add('activo');
+}
+
+function seleccionarTalle(talle, btn) {
+  talleSeleccionado = talle;
+  document.querySelectorAll('.talle-btn').forEach(b => b.classList.remove('activo'));
+  btn.classList.add('activo');
+}
+
+/* ============================================================
+   ZOOM DE IMAGEN
+============================================================ */
+function abrirZoom(src) {
+  document.getElementById('zoomImgGrande').src = src;
+  document.getElementById('zoomOverlay').classList.add('visible');
+}
+
+function cerrarZoom() {
+  document.getElementById('zoomOverlay').classList.remove('visible');
+}
+
+/* ============================================================
+   TOAST NOTIFICACIÓN
+============================================================ */
+let toastTimeout;
+function mostrarToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('mostrar');
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => toast.classList.remove('mostrar'), 2800);
+}
+
+/* ============================================================
+   FORMULARIO DE EMAIL
+   Abre el cliente de email del usuario con el mensaje pre-cargado
+============================================================ */
+function enviarEmail() {
+  const nombre  = document.getElementById('contactNombre').value.trim();
+  const email   = document.getElementById('contactEmail').value.trim();
+  const mensaje = document.getElementById('contactMensaje').value.trim();
+
+  if (!nombre || !email || !mensaje) {
+    mostrarToast('⚠️ Completá todos los campos');
+    return;
+  }
+
+  const asunto  = encodeURIComponent(`Consulta desde la web — ${nombre}`);
+  const cuerpo  = encodeURIComponent(
+    `Hola! Mi nombre es ${nombre} (${email}).\n\n${mensaje}\n\nSaludos!`
+  );
+
+  window.open(`mailto:${EMAIL_TIENDA}?subject=${asunto}&body=${cuerpo}`, '_blank');
+  mostrarToast('✓ Abriendo tu cliente de email…');
+
+  // Limpiar campos
+  document.getElementById('contactNombre').value = '';
+  document.getElementById('contactEmail').value = '';
+  document.getElementById('contactMensaje').value = '';
+}
+
+/* ============================================================
+   CERRAR MODAL CON ESCAPE
+============================================================ */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (document.getElementById('zoomOverlay').classList.contains('visible')) {
+      cerrarZoom();
+    } else {
+      cerrarModal();
+    }
+  }
+});
+
+</script>
+</body>
+</html>
